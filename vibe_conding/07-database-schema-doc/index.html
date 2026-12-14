@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Database Schema · Vibe Coding</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      background-color: #080810;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow: hidden;
+      color: #eceaff;
+    }
+
+    /* ---------- ANIMATED PROGRAMMER BACKGROUND ---------- */
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    /* subtle grid */
+    .bg-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(106, 76, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(106, 76, 255, 0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse at 50% 50%, black 20%, transparent 80%);
+      -webkit-mask-image: radial-gradient(ellipse at 50% 50%, black 20%, transparent 80%);
+    }
+
+    /* floating code snippets */
+    .code-float {
+      position: absolute;
+      font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+      font-size: 0.72rem;
+      color: rgba(106, 76, 255, 0.18);
+      white-space: nowrap;
+      user-select: none;
+      animation: drift 28s linear infinite;
+    }
+    .code-float:nth-child(1)  { top: 8%;  left: 5%;  animation-duration: 32s; color: rgba(42, 212, 192, 0.14); }
+    .code-float:nth-child(2)  { top: 22%; left: 68%; animation-duration: 36s; color: rgba(106, 76, 255, 0.16); }
+    .code-float:nth-child(3)  { top: 55%; left: 12%; animation-duration: 30s; color: rgba(180, 140, 255, 0.12); }
+    .code-float:nth-child(4)  { top: 78%; left: 75%; animation-duration: 40s; color: rgba(42, 212, 192, 0.13); }
+    .code-float:nth-child(5)  { top: 42%; left: 45%; animation-duration: 34s; color: rgba(106, 76, 255, 0.10); }
+    .code-float:nth-child(6)  { top: 88%; left: 30%; animation-duration: 38s; color: rgba(180, 140, 255, 0.12); }
+    .code-float:nth-child(7)  { top: 15%; left: 38%; animation-duration: 45s; color: rgba(42, 212, 192, 0.10); }
+    .code-float:nth-child(8)  { top: 68%; left: 55%; animation-duration: 33s; color: rgba(106, 76, 255, 0.14); }
+
+    @keyframes drift {
+      0%   { transform: translate(0, 0) rotate(0deg); opacity: 0.6; }
+      50%  { opacity: 1; }
+      100% { transform: translate(-40px, -30px) rotate(0.5deg); opacity: 0.6; }
+    }
+
+    /* soft glows */
+    .glow {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.25;
+    }
+    .glow-1 {
+      width: 600px; height: 600px;
+      background: #6a4cff;
+      top: -15%; left: -10%;
+    }
+    .glow-2 {
+      width: 500px; height: 500px;
+      background: #2ad4c0;
+      bottom: -15%; right: -10%;
+      opacity: 0.18;
+    }
+    .glow-3 {
+      width: 400px; height: 400px;
+      background: #9b6dff;
+      top: 40%; left: 60%;
+      opacity: 0.12;
+    }
+
+    /* scan-line vibe */
+    .scanlines {
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0, 0, 0, 0.08) 2px,
+        rgba(0, 0, 0, 0.08) 4px
+      );
+      pointer-events: none;
+    }
+
+    /* ---------- PRESENTATION ---------- */
+    .presentation {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .slide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      padding: 4rem 6rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.45s ease, visibility 0.45s;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #6a4cff #12121f;
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      z-index: 10;
+    }
+
+    .slide::-webkit-scrollbar { width: 6px; }
+    .slide::-webkit-scrollbar-track { background: #12121f; }
+    .slide::-webkit-scrollbar-thumb { background: #6a4cff; border-radius: 8px; }
+
+    /* ---------- TYPOGRAPHY ---------- */
+    h1 {
+      font-size: 3.6rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      background: linear-gradient(135deg, #d4c6ff 0%, #7a5cff 45%, #2ad4c0 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 1.2rem;
+    }
+
+    h2 {
+      font-size: 2.8rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      background: linear-gradient(135deg, #c8b8ff 0%, #8a6aff 50%, #30e0d0 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 1.5rem;
+    }
+
+    .slide-num {
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #7a5cff;
+      margin-bottom: 0.8rem;
+      opacity: 0.9;
+    }
+
+    .subtitle {
+      font-size: 1.3rem;
+      color: #a89ac8;
+      line-height: 1.6;
+      max-width: 680px;
+    }
+
+    ul {
+      list-style: none;
+      margin-top: 1.2rem;
+    }
+
+    li {
+      font-size: 1.5rem;
+      line-height: 1.8;
+      padding: 0.4rem 0 0.4rem 2rem;
+      position: relative;
+      color: #ddd6f0;
+      font-weight: 400;
+    }
+
+    li::before {
+      content: "▹";
+      position: absolute;
+      left: 0;
+      color: #2ad4c0;
+      font-weight: 700;
+      font-size: 1.3rem;
+    }
+
+    li strong {
+      color: #c0b0ff;
+      font-weight: 600;
+    }
+
+    code {
+      background: rgba(106, 76, 255, 0.18);
+      padding: 0.15rem 0.55rem;
+      border-radius: 6px;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 0.9em;
+      color: #2ad4c0;
+    }
+
+    .hint {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.8rem;
+      color: #4a3a6a;
+      display: flex;
+      gap: 1.5rem;
+      z-index: 100;
+      letter-spacing: 0.04em;
+    }
+
+    kbd {
+      background: #16162a;
+      border: 1px solid #2e2050;
+      border-radius: 6px;
+      padding: 0.12rem 0.55rem;
+      font-family: inherit;
+      font-size: 0.75rem;
+      color: #9a8aba;
+      box-shadow: 0 2px 0 #080810;
+    }
+
+    .progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #6a4cff, #2ad4c0);
+      z-index: 200;
+      transition: width 0.35s ease;
+      box-shadow: 0 0 14px rgba(106, 76, 255, 0.6);
+    }
+
+    /* animations on active */
+    .slide.active h1,
+    .slide.active h2,
+    .slide.active .slide-num,
+    .slide.active .subtitle,
+    .slide.active ul {
+      animation: fadeUp 0.5s ease forwards;
+    }
+    .slide.active ul { animation-delay: 0.08s; }
+    .slide.active .subtitle { animation-delay: 0.05s; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* responsive */
+    @media (max-width: 900px) {
+      .slide { padding: 2.5rem 2rem; }
+      h1 { font-size: 2.4rem; }
+      h2 { font-size: 2rem; }
+      li { font-size: 1.2rem; }
+      .subtitle { font-size: 1.1rem; }
+    }
+
+    @media (max-width: 600px) {
+      .slide { padding: 1.8rem 1.3rem; }
+      h1 { font-size: 1.9rem; }
+      h2 { font-size: 1.6rem; }
+      li { font-size: 1.05rem; padding-left: 1.4rem; }
+      .subtitle { font-size: 0.95rem; }
+      .hint { font-size: 0.7rem; gap: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ---------- PROGRAMMER BACKGROUND ---------- -->
+  <div class="bg-layer">
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
+    <div class="glow glow-3"></div>
+    <div class="bg-grid"></div>
+
+    <div class="code-float">const schema = prisma.model;</div>
+    <div class="code-float">model Restaurant { id String @id }</div>
+    <div class="code-float">await db.$connect();</div>
+    <div class="code-float">// vibe coding ✨</div>
+    <div class="code-float">type Field = { type: string }</div>
+    <div class="code-float">npx prisma generate</div>
+    <div class="code-float">schema → migrate → deploy</div>
+    <div class="code-float">if (ai) build();</div>
+
+    <div class="scanlines"></div>
+  </div>
+
+  <!-- ---------- PROGRESS ---------- -->
+  <div class="progress-bar" id="progressBar"></div>
+
+  <!-- ---------- SLIDES ---------- -->
+  <div class="presentation">
+
+    <!-- 1. Title -->
+    <section class="slide active">
+      <div class="slide-num">Vibe Coding · Project Docs</div>
+      <h1>Database Schema</h1>
+      <p class="subtitle">The last step before development — defining the structure & relationships of our data.</p>
+    </section>
+
+    <!-- 2. Workflow Position -->
+    <section class="slide">
+      <div class="slide-num">01 · Workflow</div>
+      <h2>Where It Fits</h2>
+      <ul>
+        <li>The <strong>last step</strong> before development</li>
+        <li>Comes <strong>after the PRD</strong> is finalized</li>
+      </ul>
+    </section>
+
+    <!-- 3. Definition -->
+    <section class="slide">
+      <div class="slide-num">02 · Definition</div>
+      <h2>What It Defines</h2>
+      <ul>
+        <li><strong>Structure & relationships</strong> of data</li>
+        <li><strong>Tables, fields, data types</strong></li>
+      </ul>
+    </section>
+
+    <!-- 4. Prisma -->
+    <section class="slide">
+      <div class="slide-num">03 · Format</div>
+      <h2>Prisma</h2>
+      <ul>
+        <li>A <strong>modern ORM</strong> for Node.js</li>
+        <li>Clean & developer-friendly</li>
+      </ul>
+    </section>
+
+    <!-- 5. Prisma Structure -->
+    <section class="slide">
+      <div class="slide-num">04 · Structure</div>
+      <h2>Prisma Schema</h2>
+      <ul>
+        <li><strong>Models</strong> → represent tables</li>
+        <li><strong>Fields</strong> → data types + rules (<code>unique</code>, <code>auto-increment</code>)</li>
+      </ul>
+    </section>
+
+    <!-- 6. Advantages -->
+    <section class="slide">
+      <div class="slide-num">05 · Advantage</div>
+      <h2>Why Prisma?</h2>
+      <ul>
+        <li>Easy to <strong>read, write, maintain</strong></li>
+        <li>Easier for <strong>humans</strong> to analyze</li>
+        <li>Easier for <strong>AI</strong> to build the database</li>
+      </ul>
+    </section>
+
+    <!-- 7. AI Workflow -->
+    <section class="slide">
+      <div class="slide-num">06 · Workflow</div>
+      <h2>AI Generation</h2>
+      <ul>
+        <li>Copy the <strong>finalized PRD</strong></li>
+        <li>Ask Cloud: <strong>"Create a Prisma schema"</strong></li>
+      </ul>
+    </section>
+
+    <!-- 8. Value of this stage -->
+    <section class="slide">
+      <div class="slide-num">07 · Important</div>
+      <h2>Attention = Quality</h2>
+      <ul>
+        <li>Lovable can build <strong>without</strong> docs</li>
+        <li>But <strong>more attention here</strong> → better app</li>
+      </ul>
+    </section>
+
+    <!-- 9. Review with AI -->
+    <section class="slide">
+      <div class="slide-num">08 · Best Practice</div>
+      <h2>Review With AI</h2>
+      <ul>
+        <li>Use <strong>Gemini or ChatGPT</strong> to review</li>
+        <li>Prompt: check accuracy & features</li>
+        <li><strong>Find flaws before building</strong></li>
+      </ul>
+    </section>
+
+    <!-- 10. Example -->
+    <section class="slide">
+      <div class="slide-num">09 · Example</div>
+      <h2>Generated Schema</h2>
+      <ul>
+        <li><strong>Restaurant</strong> model with <strong>logo</strong> & <strong>banner</strong></li>
+        <li>Supports <strong>all PRD features</strong></li>
+      </ul>
+    </section>
+
+    <!-- 11. Summary -->
+    <section class="slide">
+      <div class="slide-num">Summary</div>
+      <h2>Key Takeaways</h2>
+      <ul>
+        <li><strong>Schema</strong> → structure & relationships</li>
+        <li><strong>Prisma</strong> → clean, AI-friendly</li>
+        <li><strong>Review early</strong> → catch flaws</li>
+        <li><strong>Attention</strong> → better final app</li>
+      </ul>
+    </section>
+
+  </div>
+
+  <!-- ---------- UI HINTS ---------- -->
+  <div class="hint">
+    <span><kbd>Space</kbd> / <kbd>→</kbd> next</span>
+    <span><kbd>←</kbd> previous</span>
+  </div>
+
+  <script>
+    (function() {
+      const slides = document.querySelectorAll('.slide');
+      const total = slides.length;
+      const progressBar = document.getElementById('progressBar');
+      let current = 0;
+
+      function updateProgress() {
+        progressBar.style.width = ((current + 1) / total * 100) + '%';
+      }
+
+      function showSlide(index) {
+        if (index < 0) index = 0;
+        if (index >= total) index = total - 1;
+        if (index === current) return;
+        slides[current].classList.remove('active');
+        slides[index].classList.add('active');
+        current = index;
+        updateProgress();
+        slides[index].scrollTop = 0;
+      }
+
+      function next() { if (current < total - 1) showSlide(current + 1); }
+      function prev() { if (current > 0) showSlide(current - 1); }
+
+      document.addEventListener('keydown', function(e) {
+        if ([' ', 'Space', 'ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(e.key)) {
+          e.preventDefault();
+        }
+        if (e.key === ' ' || e.key === 'Space' || e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+          next();
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+          prev();
+        }
+      });
+
+      // click navigation
+      document.addEventListener('click', function(e) {
+        const x = e.clientX;
+        if (x > window.innerWidth * 0.7) next();
+        else if (x < window.innerWidth * 0.3) prev();
+      });
+
+      updateProgress();
+    })();
+  </script>
+</body>
+</html>
