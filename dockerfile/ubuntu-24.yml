@@ -1,0 +1,22 @@
+services:
+  ubuntu-agent:
+    image: ubuntu:24.04
+    container_name: ubuntu_agent
+    stdin_open: true
+    tty: true
+    restart: unless-stopped
+    ports:
+      - "2222:22"
+    volumes:
+      - agent_data:/workspace
+    working_dir: /workspace
+    command: >
+      bash -c "apt-get update && apt-get install -y openssh-server sudo curl git &&
+      mkdir -p /var/run/sshd &&
+      echo 'root:agent123' | chpasswd &&
+      sed -i 's/#PermitRootLogin prohibit-password/PermitRootLogin yes/' /etc/ssh/sshd_config &&
+      /usr/sbin/sshd -D"
+
+volumes:
+  agent_data:
+    name: ubuntu_agent_workspace
